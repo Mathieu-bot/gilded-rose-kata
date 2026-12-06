@@ -28,49 +28,66 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (!isAgedBrie(item) && !isBackstagePasses(item)) {
-        if (!isSulfuras(item)) {
-          decreaseQuality(item);
-        }
-      } else {
-        increaseQuality(item);
-
-        if (isBackstagePasses(item)) {
-          if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
-            increaseQuality(item);
-          }
-
-          if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
-            increaseQuality(item);
-          }
-        }
-      }
-
-      if (!isSulfuras(item)) {
-        item.sellIn = item.sellIn - 1;
-      }
-
-      if (isExpired(item)) {
-        if (!isAgedBrie(item)) {
-          if (!isBackstagePasses(item)) {
-            if (!isSulfuras(item)) {
-              decreaseQuality(item);
-            }
-          } else {
-            item.quality = MIN_QUALITY;
-          }
-        } else {
-          increaseQuality(item);
-        }
-      }
+      updateItem(item);
     }
 
     return this.items;
   }
 }
 
-function isAgedBrie(item: Item): boolean {
-  return item.name === AGED_BRIE;
+function updateItem(item: Item) {
+  if (isSulfuras(item)) {
+    return;
+  }
+
+  updateQualityForTheDay(item);
+  decreaseSellIn(item);
+
+  if (isExpired(item)) {
+    updateQualityOnceExpired(item);
+  }
+}
+
+function updateQualityForTheDay(item: Item) {
+  switch (item.name) {
+    case AGED_BRIE:
+      increaseQuality(item);
+      break;
+    case BACKSTAGE_PASSES:
+      increaseBackstagePassesQuality(item);
+      break;
+    default:
+      decreaseQuality(item);
+  }
+}
+
+function updateQualityOnceExpired(item: Item) {
+  switch (item.name) {
+    case AGED_BRIE:
+      increaseQuality(item);
+      break;
+    case BACKSTAGE_PASSES:
+      item.quality = MIN_QUALITY;
+      break;
+    default:
+      decreaseQuality(item);
+  }
+}
+
+function increaseBackstagePassesQuality(item: Item) {
+  increaseQuality(item);
+
+  if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+    increaseQuality(item);
+  }
+
+  if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+    increaseQuality(item);
+  }
+}
+
+function decreaseSellIn(item: Item) {
+  item.sellIn = item.sellIn - 1;
 }
 
 function isSulfuras(item: Item): boolean {
