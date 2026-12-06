@@ -33,8 +33,8 @@ final class ItemUpdaterFactory
             self::SULFURAS => new SulfurasUpdater(),
             self::BACKSTAGE_PASSES => new BackstagePassUpdater(),
         ];
-        $this->defaultUpdater = new NormalItemUpdater();
-        $this->conjuredUpdater = new ConjuredItemUpdater();
+        $this->defaultUpdater = new DegradingItemUpdater(1);
+        $this->conjuredUpdater = new DegradingItemUpdater(2);
     }
 
     public function updaterFor(Item $item): ItemUpdater
