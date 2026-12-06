@@ -155,3 +155,20 @@ describe('Several items / several days', () => {
     expect(new GildedRose([]).updateQuality()).toEqual([]);
   });
 });
+
+// Types are erased at runtime: a JavaScript caller (or an `any`) can still pass null.
+describe('Invalid input is reported, not hidden', () => {
+  it('rejects a null inventory at construction', () => {
+    expect(() => new GildedRose(null as unknown as Item[])).toThrow(new TypeError('items must be an array'));
+  });
+
+  it('rejects a null item', () => {
+    const app = new GildedRose([null as unknown as Item]);
+    expect(() => app.updateQuality()).toThrow(new TypeError('item is required'));
+  });
+
+  it('rejects an item without a name', () => {
+    const app = new GildedRose([new Item(null, 5, 10)]);
+    expect(() => app.updateQuality()).toThrow(new TypeError('item name is required'));
+  });
+});

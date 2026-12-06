@@ -18,6 +18,9 @@ export class GildedRose {
   items: Array<Item>;
 
   constructor(items = [] as Array<Item>) {
+    if (!Array.isArray(items)) {
+      throw new TypeError('items must be an array');
+    }
     this.items = items;
   }
 
